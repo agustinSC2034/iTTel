@@ -14,7 +14,7 @@ Static corporate website (HTML5 + CSS3 + vanilla JS) for Grupo iTTel, an Argenti
 ## Quick Start
 - **Dev**: Open `index.html` in a browser or use VS Code Live Server.
 - **Contact form requires PHP**: needs a PHP server (Apache + PHP 8.0) to test `contacto.php` locally.
-- **Deploy**: Upload to cPanel hosting. `.htaccess` handles GZIP, caching, HTTPS redirect, and PHP 8.0 handler.
+- **Deploy**: The Nuthost/cPanel server automatically synchronizes `main` once daily at 03:49 ART. For changes not authorized for production, work on a branch/PR without merging. `.htaccess` is server-managed and is not published automatically.
 
 ## Architecture
 ```
@@ -48,7 +48,7 @@ iTTel/
 
 ### Contact Form
 - `contacto.php` sends email to `administracion@it-tel.com.ar`.
-- Uses Google reCAPTCHA v2; secret key is in `contacto.php` (do not commit if rotating).
+- Uses Google reCAPTCHA v2. Treat credentials as confidential; never commit, print or copy secret values. Review the existing configuration and migrate/rotate credentials only with explicit authorization.
 - Form POSTs to `/contacto.php` — works from both `/` and `/en/` paths.
 - Returns JSON responses; JS in `main.js` handles success/error notifications.
 
@@ -64,3 +64,10 @@ iTTel/
 
 ### PHP Version
 - Hosted on cPanel with **PHP 8.0** (`ea-php80`). Do not use PHP 8.1+ features.
+
+## Production deployment (verified 2026-12-30)
+
+- Primary site: https://it-tel.com.ar/. The corporate aliases share this document root. The repository is `agustinSC2034/iTTel`, branch `main`; do not deploy to the separately hosted Gestion/Redes subdomains.
+- The hosting checks the latest commit daily at 03:49 Argentina time; no local computer or cPanel login is required for ordinary scheduled updates. The initial server synchronization succeeded on 2026-12-30; the changed Spanish and English HTML files already matched GitHub, and `.htaccess` stayed unchanged.
+- The independent server script applies only changed approved public files (`index.html`, `contacto.php`, permitted static file types under `assets/`, `en/` and `js/`). It checks prior content before writing, preserves server-only changes, excludes dotfiles and other apps, retains removed source files, backs up replaced files privately, and checks HTTPS. If a scope or content conflict occurs, stop for review. Do not use this path to modify secrets or server configuration.
+- Check the actual server synchronization log and the affected pages before reporting a change as deployed. Do not infer successful publication from a Git push alone. For exceptional immediate publication or recovery, obtain explicit authorization and verify the exact destination.
